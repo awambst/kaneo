@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import type { AdminRole } from "@/fetchers/admin/role-types";
 import useDeleteAdminRole from "@/hooks/mutations/admin/use-delete-admin-role";
 import useAdminRoles from "@/hooks/queries/admin/use-admin-roles";
+import { GroupMappingsSection } from "./group-mappings-section";
 import { RoleDialog } from "./role-dialog";
 import { RoleRow } from "./role-row";
 
@@ -102,6 +103,8 @@ function RolesPanel() {
           )}
         </SettingsCard>
       </SettingsSection>
+
+      <GroupMappingsSection />
 
       {dialog ? (
         <RoleDialog

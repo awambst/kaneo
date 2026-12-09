@@ -15,6 +15,7 @@ const members: AdminWorkspaceMember[] = [
     image: null,
     role: "owner",
     joinedAt: "2026-01-02T00:00:00.000Z",
+    grantedByRole: false,
   },
 ];
 

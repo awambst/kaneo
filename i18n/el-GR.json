@@ -2164,7 +2164,9 @@
 				"makeOwner": "Make owner",
 				"remove": "Remove from workspace",
 				"roleLabel": "Role for {{name}}",
-				"title": "Members of {{name}}"
+				"title": "Members of {{name}}",
+				"viaRole": "Via role",
+				"viaRoleHint": "Added by role access. Removed when they lose the role."
 			},
 			"next": "Next",
 			"noOwner": "No owner",
@@ -2199,7 +2201,32 @@
 				"open": "Actions for {{name}}",
 				"restore": "Restore workspace"
 			},
-			"archived": "Archived"
+			"archived": "Archived",
+			"roleAccess": {
+				"add": "Give a role access",
+				"addDescription": "Everyone with the role joins {{name}} now, and so does anyone who gets the role later.",
+				"addHint_one": "{{count}} user has this role now.",
+				"addHint_other": "{{count}} users have this role now.",
+				"adding": "Giving access…",
+				"addTitle": "Give a role access",
+				"description": "Everyone with one of these instance roles is a member.",
+				"empty": "No roles have access. Members join by invitation or when you add them.",
+				"instanceRole": "Instance role",
+				"loadError": "Role access could not be loaded.",
+				"remove": "Remove access for {{role}}",
+				"removeConfirm": "Remove access",
+				"removeDescription": "Members this role added are removed unless another role gives them access. Members you added and owners stay.",
+				"removeTitle": "Remove access for {{role}}?",
+				"rowLabel": "Everyone with {{role}}",
+				"submit": "Give access",
+				"title": "Role access",
+				"toast": {
+					"error": "Role access could not be changed.",
+					"granted": "Role access added",
+					"revoked": "Role access removed"
+				},
+				"workspaceRole": "Workspace role"
+			}
 		},
 		"workspaceImport": {
 			"back": {
@@ -2577,7 +2604,10 @@
 				"webhookCreated": "Created webhook",
 				"webhookDeleted": "Deleted webhook",
 				"webhookSecretRotated": "Rotated webhook secret",
-				"webhookUpdated": "Updated webhook"
+				"webhookUpdated": "Updated webhook",
+				"groupMappingsUpdated": "Updated group role mappings",
+				"workspaceRoleAccessGranted": "Gave a role workspace access",
+				"workspaceRoleAccessRevoked": "Removed a role's workspace access"
 			},
 			"categories": {
 				"all": "All actions",
@@ -2610,7 +2640,12 @@
 				"sessionCount_one": "{{count}} session",
 				"sessionCount_other": "{{count}} sessions",
 				"workspaceContents": "{{members}} members, {{projects}} projects",
-				"permissionsChanged": "{{added}} permissions added, {{removed}} removed"
+				"permissionsChanged": "{{added}} permissions added, {{removed}} removed",
+				"changeFromGroups": "{{from}} → {{to}} (identity provider groups)",
+				"mappingsChanged": "{{added}} mappings added, {{removed}} removed",
+				"memberViaRoleAccess": "{{member}} (role access)",
+				"memberWithRoleViaRoleAccess": "{{member}} as {{role}} (role access)",
+				"roleAccess": "Everyone with {{role}} as {{workspaceRole}}"
 			},
 			"directoryTitle": "Recorded actions",
 			"emptyTitle": "No actions recorded",
@@ -2824,7 +2859,27 @@
 			},
 			"userCount_one": "{{count}} user",
 			"userCount_other": "{{count}} users",
-			"viewUsers": "View users"
+			"viewUsers": "View users",
+			"groupMappings": {
+				"add": "Add mapping",
+				"claim": "Groups claim",
+				"claimHint": "The claim that lists a user's groups. Use a dotted path for a nested claim, like realm_access.roles.",
+				"description": "People who sign in with your OIDC provider get the role their groups map to, and lose it when they leave the group. Roles not mapped here stay as you set them.",
+				"empty": "No groups are mapped to roles.",
+				"groupLabel": "Group name",
+				"loadError": "Group mappings could not be loaded.",
+				"newGroup": "new group",
+				"remove": "Remove mapping for {{group}}",
+				"roleLabel": "Role for {{group}}",
+				"save": "Save mappings",
+				"saving": "Saving…",
+				"scopeNote": "Your provider has to send the claim. Many providers send it only when groups is in CUSTOM_OAUTH_SCOPES. Sign-ins without the claim leave roles unchanged, and the last administrator always keeps their role.",
+				"title": "Identity provider groups",
+				"toast": {
+					"error": "The group mappings could not be saved.",
+					"saved": "Group mappings saved"
+				}
+			}
 		},
 		"adminSettings": {
 			"defaultRole": "Default role for new users",

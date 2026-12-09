@@ -49,9 +49,21 @@ const ACTION_LABEL_KEYS = new Map([
   ["workspace.archived", "settings:adminAuditLog.actions.workspaceArchived"],
   ["workspace.restored", "settings:adminAuditLog.actions.workspaceRestored"],
   ["workspace.deleted", "settings:adminAuditLog.actions.workspaceDeleted"],
+  [
+    "workspace.role_access_granted",
+    "settings:adminAuditLog.actions.workspaceRoleAccessGranted",
+  ],
+  [
+    "workspace.role_access_revoked",
+    "settings:adminAuditLog.actions.workspaceRoleAccessRevoked",
+  ],
   ["role.created", "settings:adminAuditLog.actions.roleCreated"],
   ["role.updated", "settings:adminAuditLog.actions.roleUpdated"],
   ["role.deleted", "settings:adminAuditLog.actions.roleDeleted"],
+  [
+    "role.group_mappings_updated",
+    "settings:adminAuditLog.actions.groupMappingsUpdated",
+  ],
   [
     "instance.settings_updated",
     "settings:adminAuditLog.actions.instanceSettingsUpdated",

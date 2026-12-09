@@ -848,7 +848,9 @@
 				"editAccess": "Change project access for {{name}} ({{access}})",
 				"actions": "Actions for {{name}}",
 				"makeOwner": "Make owner",
-				"remove": "Remove from workspace"
+				"remove": "Remove from workspace",
+				"viaRole": "Via role",
+				"viaRoleHint": "Added by role access. Removed when they lose the role."
 			},
 			"addMember": {
 				"title": "Add member",
@@ -912,6 +914,31 @@
 				"open": "Actions for {{name}}",
 				"archive": "Archive workspace",
 				"restore": "Restore workspace"
+			},
+			"roleAccess": {
+				"title": "Role access",
+				"description": "Everyone with one of these instance roles is a member.",
+				"add": "Give a role access",
+				"empty": "No roles have access. Members join by invitation or when you add them.",
+				"loadError": "Role access could not be loaded.",
+				"rowLabel": "Everyone with {{role}}",
+				"remove": "Remove access for {{role}}",
+				"removeTitle": "Remove access for {{role}}?",
+				"removeDescription": "Members this role added are removed unless another role gives them access. Members you added and owners stay.",
+				"removeConfirm": "Remove access",
+				"addTitle": "Give a role access",
+				"addDescription": "Everyone with the role joins {{name}} now, and so does anyone who gets the role later.",
+				"instanceRole": "Instance role",
+				"workspaceRole": "Workspace role",
+				"addHint_one": "{{count}} user has this role now.",
+				"addHint_other": "{{count}} users have this role now.",
+				"submit": "Give access",
+				"adding": "Giving access…",
+				"toast": {
+					"granted": "Role access added",
+					"revoked": "Role access removed",
+					"error": "Role access could not be changed."
+				}
 			}
 		},
 		"adminAuditLog": {
@@ -986,7 +1013,10 @@
 				"webhookCreated": "Created webhook",
 				"webhookUpdated": "Updated webhook",
 				"webhookDeleted": "Deleted webhook",
-				"webhookSecretRotated": "Rotated webhook secret"
+				"webhookSecretRotated": "Rotated webhook secret",
+				"workspaceRoleAccessGranted": "Gave a role workspace access",
+				"workspaceRoleAccessRevoked": "Removed a role's workspace access",
+				"groupMappingsUpdated": "Updated group role mappings"
 			},
 			"fields": {
 				"name": "name",
@@ -1005,7 +1035,12 @@
 				"sessionCount_one": "{{count}} session",
 				"sessionCount_other": "{{count}} sessions",
 				"workspaceContents": "{{members}} members, {{projects}} projects",
-				"permissionsChanged": "{{added}} permissions added, {{removed}} removed"
+				"permissionsChanged": "{{added}} permissions added, {{removed}} removed",
+				"changeFromGroups": "{{from}} → {{to}} (identity provider groups)",
+				"memberWithRoleViaRoleAccess": "{{member}} as {{role}} (role access)",
+				"memberViaRoleAccess": "{{member}} (role access)",
+				"roleAccess": "Everyone with {{role}} as {{workspaceRole}}",
+				"mappingsChanged": "{{added}} mappings added, {{removed}} removed"
 			}
 		},
 		"informationPage": {
@@ -2861,6 +2896,26 @@
 				"auditRead": "View the audit log",
 				"systemRead": "View system status",
 				"instanceSettings": "Change instance settings"
+			},
+			"groupMappings": {
+				"title": "Identity provider groups",
+				"description": "People who sign in with your OIDC provider get the role their groups map to, and lose it when they leave the group. Roles not mapped here stay as you set them.",
+				"claim": "Groups claim",
+				"claimHint": "The claim that lists a user's groups. Use a dotted path for a nested claim, like realm_access.roles.",
+				"empty": "No groups are mapped to roles.",
+				"add": "Add mapping",
+				"save": "Save mappings",
+				"saving": "Saving…",
+				"newGroup": "new group",
+				"groupLabel": "Group name",
+				"roleLabel": "Role for {{group}}",
+				"remove": "Remove mapping for {{group}}",
+				"loadError": "Group mappings could not be loaded.",
+				"scopeNote": "Your provider has to send the claim. Many providers send it only when groups is in CUSTOM_OAUTH_SCOPES. Sign-ins without the claim leave roles unchanged, and the last administrator always keeps their role.",
+				"toast": {
+					"saved": "Group mappings saved",
+					"error": "The group mappings could not be saved."
+				}
 			}
 		},
 		"adminSettings": {

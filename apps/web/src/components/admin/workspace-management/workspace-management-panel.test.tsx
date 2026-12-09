@@ -124,6 +124,8 @@ const mocks = vi.hoisted(() => ({
   archive: vi.fn(),
   restore: vi.fn(),
   deleteWorkspace: vi.fn(),
+  grant: vi.fn(),
+  revoke: vi.fn(),
 }));
 vi.mock("@/hooks/mutations/admin/use-archive-admin-workspace", () => ({
   default: () => ({ mutateAsync: mocks.archive, isPending: false }),
@@ -156,6 +158,34 @@ vi.mock(
 vi.mock("@/hooks/mutations/admin/use-add-admin-workspace-member", () => ({
   default: () => ({ mutateAsync: mocks.add, isPending: false }),
 }));
+vi.mock("@/hooks/queries/admin/use-admin-workspace-role-access", () => ({
+  default: () => ({
+    data: [
+      {
+        id: "grant-1",
+        roleId: "role-1",
+        roleName: "engineering",
+        workspaceRole: "member",
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    ],
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
+vi.mock(
+  "@/hooks/mutations/admin/use-grant-admin-workspace-role-access",
+  () => ({
+    default: () => ({ mutateAsync: mocks.grant, isPending: false }),
+  }),
+);
+vi.mock(
+  "@/hooks/mutations/admin/use-revoke-admin-workspace-role-access",
+  () => ({
+    default: () => ({ mutateAsync: mocks.revoke, isPending: false }),
+  }),
+);
 
 const useAdminWorkspacesMock = vi.mocked(useAdminWorkspaces);
 const useAdminWorkspaceMembersMock = vi.mocked(useAdminWorkspaceMembers);
@@ -194,6 +224,7 @@ function member(
     image: null,
     role: "member",
     joinedAt: "2026-01-02T00:00:00.000Z",
+    grantedByRole: false,
     ...overrides,
   };
 }
@@ -334,7 +365,11 @@ describe("WorkspaceManagementPanel", () => {
     const dialog = await openAcme();
 
     expect(useAdminWorkspaceMembersMock).toHaveBeenLastCalledWith("acme", true);
-    const rows = within(dialog).getAllByRole("listitem");
+    const rows = within(
+      within(dialog).getByRole("list", {
+        name: "settings:adminWorkspaces.columns.members",
+      }),
+    ).getAllByRole("listitem");
     expect(rows[0]?.textContent).toContain("Ada Lovelace");
     expect(
       within(rows[0] as HTMLElement).getByText("team:roles.owner"),
@@ -350,6 +385,41 @@ describe("WorkspaceManagementPanel", () => {
         name: "settings:adminWorkspaces.members.roleLabel|Ada Lovelace",
       }),
     ).toBeNull();
+  });
+
+  it("lists role access and removes it after confirmation", async () => {
+    useAdminWorkspaceMembersMock.mockReturnValue(
+      membersResult([member({ grantedByRole: true })]),
+    );
+    const dialog = await openAcme();
+
+    const access = within(dialog).getByRole("list", {
+      name: "settings:adminWorkspaces.roleAccess.title",
+    });
+    expect(
+      within(access).getByText("settings:adminWorkspaces.roleAccess.rowLabel"),
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByText("settings:adminWorkspaces.members.viaRole"),
+    ).toBeTruthy();
+
+    fireEvent.click(
+      within(access).getByRole("button", {
+        name: "settings:adminWorkspaces.roleAccess.remove",
+      }),
+    );
+    const confirm = await screen.findByRole("alertdialog");
+    fireEvent.click(
+      within(confirm).getByRole("button", {
+        name: "settings:adminWorkspaces.roleAccess.removeConfirm",
+      }),
+    );
+    await waitFor(() =>
+      expect(mocks.revoke).toHaveBeenCalledWith({
+        workspaceId: "acme",
+        grantId: "grant-1",
+      }),
+    );
   });
 
   it("transfers ownership after confirmation", async () => {
