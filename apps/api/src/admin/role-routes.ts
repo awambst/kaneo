@@ -105,7 +105,9 @@ const deleteRoleRoute = createRoute({
     200: jsonResponse("The deleted role", deletedInstanceRoleSchema),
     403: forbidden,
     404: errorResponse("Role not found"),
-    409: errorResponse("Users still have this role (code ROLE_IN_USE)"),
+    409: errorResponse(
+      "Users still have this role (code ROLE_IN_USE), it is the default role (ROLE_IS_DEFAULT), or groups map to it (ROLE_IS_MAPPED)",
+    ),
   },
 });
 
