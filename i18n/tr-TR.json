@@ -2169,7 +2169,9 @@
 				"makeOwner": "Sahip yap",
 				"remove": "Çalışma alanından çıkar",
 				"roleLabel": "{{name}} için rol",
-				"title": "{{name}} üyeleri"
+				"title": "{{name}} üyeleri",
+				"viaRole": "Via role",
+				"viaRoleHint": "Added by role access. Removed when they lose the role."
 			},
 			"next": "Sonraki",
 			"noOwner": "Sahip yok",
@@ -2204,7 +2206,32 @@
 				"open": "{{name}} için işlemler",
 				"restore": "Çalışma alanını geri yükle"
 			},
-			"archived": "Arşivlendi"
+			"archived": "Arşivlendi",
+			"roleAccess": {
+				"add": "Give a role access",
+				"addDescription": "Everyone with the role joins {{name}} now, and so does anyone who gets the role later.",
+				"addHint_one": "{{count}} user has this role now.",
+				"addHint_other": "{{count}} users have this role now.",
+				"adding": "Giving access…",
+				"addTitle": "Give a role access",
+				"description": "Everyone with one of these instance roles is a member.",
+				"empty": "No roles have access. Members join by invitation or when you add them.",
+				"instanceRole": "Instance role",
+				"loadError": "Role access could not be loaded.",
+				"remove": "Remove access for {{role}}",
+				"removeConfirm": "Remove access",
+				"removeDescription": "Members this role added are removed unless another role gives them access. Members you added and owners stay.",
+				"removeTitle": "Remove access for {{role}}?",
+				"rowLabel": "Everyone with {{role}}",
+				"submit": "Give access",
+				"title": "Role access",
+				"toast": {
+					"error": "Role access could not be changed.",
+					"granted": "Role access added",
+					"revoked": "Role access removed"
+				},
+				"workspaceRole": "Workspace role"
+			}
 		},
 		"workspaceImport": {
 			"back": {
@@ -2582,7 +2609,10 @@
 				"webhookCreated": "Webhook oluşturuldu",
 				"webhookDeleted": "Webhook silindi",
 				"webhookSecretRotated": "Webhook gizli anahtarı yenilendi",
-				"webhookUpdated": "Webhook güncellendi"
+				"webhookUpdated": "Webhook güncellendi",
+				"groupMappingsUpdated": "Updated group role mappings",
+				"workspaceRoleAccessGranted": "Gave a role workspace access",
+				"workspaceRoleAccessRevoked": "Removed a role's workspace access"
 			},
 			"categories": {
 				"all": "Tüm işlemler",
@@ -2615,7 +2645,12 @@
 				"sessionCount_one": "{{count}} oturum",
 				"sessionCount_other": "{{count}} oturum",
 				"workspaceContents": "{{members}} üye, {{projects}} proje",
-				"permissionsChanged": "{{added}} izin eklendi, {{removed}} izin kaldırıldı"
+				"permissionsChanged": "{{added}} izin eklendi, {{removed}} izin kaldırıldı",
+				"changeFromGroups": "{{from}} → {{to}} (identity provider groups)",
+				"mappingsChanged": "{{added}} mappings added, {{removed}} removed",
+				"memberViaRoleAccess": "{{member}} (role access)",
+				"memberWithRoleViaRoleAccess": "{{member}} as {{role}} (role access)",
+				"roleAccess": "Everyone with {{role}} as {{workspaceRole}}"
 			},
 			"directoryTitle": "Kayıtlı işlemler",
 			"emptyTitle": "Kayıtlı işlem yok",
@@ -2829,7 +2864,27 @@
 			},
 			"userCount_one": "{{count}} kullanıcı",
 			"userCount_other": "{{count}} kullanıcı",
-			"viewUsers": "Kullanıcıları görüntüle"
+			"viewUsers": "Kullanıcıları görüntüle",
+			"groupMappings": {
+				"add": "Add mapping",
+				"claim": "Groups claim",
+				"claimHint": "The claim that lists a user's groups. Use a dotted path for a nested claim, like realm_access.roles.",
+				"description": "People who sign in with your OIDC provider get the role their groups map to, and lose it when they leave the group. Roles not mapped here stay as you set them.",
+				"empty": "No groups are mapped to roles.",
+				"groupLabel": "Group name",
+				"loadError": "Group mappings could not be loaded.",
+				"newGroup": "new group",
+				"remove": "Remove mapping for {{group}}",
+				"roleLabel": "Role for {{group}}",
+				"save": "Save mappings",
+				"saving": "Saving…",
+				"scopeNote": "Your provider has to send the claim. Many providers send it only when groups is in CUSTOM_OAUTH_SCOPES. Sign-ins without the claim leave roles unchanged, and the last administrator always keeps their role.",
+				"title": "Identity provider groups",
+				"toast": {
+					"error": "The group mappings could not be saved.",
+					"saved": "Group mappings saved"
+				}
+			}
 		},
 		"adminSettings": {
 			"defaultRole": "Yeni kullanıcılar için varsayılan rol",
