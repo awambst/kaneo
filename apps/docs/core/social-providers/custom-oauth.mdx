@@ -260,6 +260,18 @@ In Keycloak, the default `profile` client scope maps the `picture` and `locale` 
 
 If you remove the provider settings later, remove `CUSTOM_OAUTH_MANAGED_PROFILE_FIELDS` as well, so people can edit their profiles in Kaneo again.
 
+## Map groups to roles
+
+Your provider's groups can decide each person's Kaneo instance role, and through [role access](/core/operations/administration#role-access), which workspaces they belong to. Map groups in **Settings → Administration → Roles**; see [Identity provider groups](/core/operations/administration#identity-provider-groups).
+
+The provider must send the groups claim. Many providers send it only when you request the `groups` scope:
+
+```bash
+CUSTOM_OAUTH_SCOPES=openid,profile,email,groups
+```
+
+Kaneo reads the claim from the ID token when the token contains `sub` and `email`, and from the user info endpoint otherwise. In Keycloak, add a **Group Membership** mapper to the client's dedicated scope with **Full group path** turned off, or read realm roles with the claim `realm_access.roles`. Group names must match exactly, including case.
+
 ## Security Notes
 
 - Always use HTTPS in production
