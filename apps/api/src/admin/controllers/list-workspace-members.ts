@@ -25,6 +25,7 @@ async function listWorkspaceMembers(workspaceId: string) {
       image: userTable.image,
       role: workspaceUserTable.role,
       joinedAt: workspaceUserTable.joinedAt,
+      grantedByRole: workspaceUserTable.grantedByRole,
     })
     .from(workspaceUserTable)
     .innerJoin(userTable, eq(workspaceUserTable.userId, userTable.id))

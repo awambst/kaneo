@@ -3,6 +3,7 @@ import db from "../../database";
 import {
   instanceRoleTable,
   instanceSettingsTable,
+  oidcGroupRoleMappingTable,
   userTable,
 } from "../../database/schema";
 import { ApiError } from "../../errors/api-error";
@@ -36,6 +37,19 @@ async function deleteInstanceRole(roleId: string, audit: AdminAuditRequest) {
         code: "ROLE_IS_DEFAULT",
         message:
           "New users get this role. Choose another default role in instance settings first.",
+      });
+    }
+
+    const [mapped] = await tx
+      .select({ id: oidcGroupRoleMappingTable.id })
+      .from(oidcGroupRoleMappingTable)
+      .where(eq(oidcGroupRoleMappingTable.role, role.name))
+      .limit(1);
+    if (mapped) {
+      throw new ApiError(409, {
+        code: "ROLE_IS_MAPPED",
+        message:
+          "Identity provider groups give this role. Remove it from the group mappings first.",
       });
     }
 

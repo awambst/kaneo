@@ -7,6 +7,7 @@ import {
   changesManagedProfile,
   PROFILE_FIELD_MANAGED_BY_PROVIDER,
 } from "../../user/managed-profile";
+import { syncRoleWorkspaceAccess } from "../../role-access/sync-role-workspace-access";
 import { hasOtherInstanceAdmin } from "../../utils/has-other-instance-admin";
 import { hasInstanceAdminRole } from "../../utils/instance-admin-role";
 import type { AdminAuditRequest } from "../audit/admin-audit-request";
@@ -49,7 +50,8 @@ async function updateUser(input: UpdateUserInput, audit: AdminAuditRequest) {
   await assertNameNotManaged(userId, input.name);
   const actor = await getUserAccess(actorId);
 
-  return db.transaction(async (tx) => {
+  let roleChanged = false;
+  const updated = await db.transaction(async (tx) => {
     // Taken before the row lock, in the same order as the auth adapter.
     const otherAdminRemains =
       role === undefined ? true : await hasOtherInstanceAdmin(tx);
@@ -96,6 +98,7 @@ async function updateUser(input: UpdateUserInput, audit: AdminAuditRequest) {
         });
       }
       update.role = role;
+      roleChanged = true;
     }
 
     if (Object.keys(update).length > 0) {
@@ -104,6 +107,8 @@ async function updateUser(input: UpdateUserInput, audit: AdminAuditRequest) {
     }
     return readAdminUser(userId, tx);
   });
+  if (roleChanged) await syncRoleWorkspaceAccess(userId, audit);
+  return updated;
 }
 
 async function recordUserUpdate(

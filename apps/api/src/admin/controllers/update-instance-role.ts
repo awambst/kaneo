@@ -4,7 +4,11 @@ import {
 } from "@kaneo/permissions";
 import { eq, sql } from "drizzle-orm";
 import db from "../../database";
-import { instanceRoleTable, userTable } from "../../database/schema";
+import {
+  instanceRoleTable,
+  oidcGroupRoleMappingTable,
+  userTable,
+} from "../../database/schema";
 import type { AdminAuditRequest } from "../audit/admin-audit-request";
 import { invalidateInstanceSettings } from "../../instance-settings/get-instance-settings";
 import { recordAdminAction } from "../audit/record-admin-action";
@@ -40,6 +44,10 @@ async function updateInstanceRole(
           role: sql`array_to_string(array_replace(${roles}, ${current.name}, ${input.name}), ',')`,
         })
         .where(sql`${current.name} = ANY(${roles})`);
+      await tx
+        .update(oidcGroupRoleMappingTable)
+        .set({ role: input.name })
+        .where(eq(oidcGroupRoleMappingTable.role, current.name));
     }
 
     const before = current.permissions.filter(isCustomRolePermission);

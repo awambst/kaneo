@@ -3377,6 +3377,12 @@
 								},
 								"remove": {
 									"type": "string"
+								},
+								"viaRole": {
+									"type": "string"
+								},
+								"viaRoleHint": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -3389,7 +3395,9 @@
 								"editAccess",
 								"actions",
 								"makeOwner",
-								"remove"
+								"remove",
+								"viaRole",
+								"viaRoleHint"
 							]
 						},
 						"addMember": {
@@ -3623,6 +3631,113 @@
 								}
 							},
 							"required": ["open", "archive", "restore"]
+						},
+						"roleAccess": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"add": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"loadError": {
+									"type": "string"
+								},
+								"rowLabel": {
+									"type": "string"
+								},
+								"remove": {
+									"type": "string"
+								},
+								"removeTitle": {
+									"type": "string"
+								},
+								"removeDescription": {
+									"type": "string"
+								},
+								"removeConfirm": {
+									"type": "string"
+								},
+								"addTitle": {
+									"type": "string"
+								},
+								"addDescription": {
+									"type": "string"
+								},
+								"instanceRole": {
+									"type": "string"
+								},
+								"workspaceRole": {
+									"type": "string"
+								},
+								"addHint_one": {
+									"type": "string"
+								},
+								"addHint_zero": {
+									"type": "string"
+								},
+								"addHint_two": {
+									"type": "string"
+								},
+								"addHint_few": {
+									"type": "string"
+								},
+								"addHint_many": {
+									"type": "string"
+								},
+								"addHint_other": {
+									"type": "string"
+								},
+								"submit": {
+									"type": "string"
+								},
+								"adding": {
+									"type": "string"
+								},
+								"toast": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"granted": {
+											"type": "string"
+										},
+										"revoked": {
+											"type": "string"
+										},
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["granted", "revoked", "error"]
+								}
+							},
+							"required": [
+								"title",
+								"description",
+								"add",
+								"empty",
+								"loadError",
+								"rowLabel",
+								"remove",
+								"removeTitle",
+								"removeDescription",
+								"removeConfirm",
+								"addTitle",
+								"addDescription",
+								"instanceRole",
+								"workspaceRole",
+								"submit",
+								"adding",
+								"toast"
+							]
 						}
 					},
 					"required": [
@@ -3649,7 +3764,8 @@
 						"confirm",
 						"toast",
 						"archived",
-						"actions"
+						"actions",
+						"roleAccess"
 					]
 				},
 				"adminAuditLog": {
@@ -3885,6 +4001,15 @@
 								},
 								"webhookSecretRotated": {
 									"type": "string"
+								},
+								"workspaceRoleAccessGranted": {
+									"type": "string"
+								},
+								"workspaceRoleAccessRevoked": {
+									"type": "string"
+								},
+								"groupMappingsUpdated": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -3920,7 +4045,10 @@
 								"webhookCreated",
 								"webhookUpdated",
 								"webhookDeleted",
-								"webhookSecretRotated"
+								"webhookSecretRotated",
+								"workspaceRoleAccessGranted",
+								"workspaceRoleAccessRevoked",
+								"groupMappingsUpdated"
 							]
 						},
 						"fields": {
@@ -3990,6 +4118,21 @@
 								},
 								"permissionsChanged": {
 									"type": "string"
+								},
+								"changeFromGroups": {
+									"type": "string"
+								},
+								"memberWithRoleViaRoleAccess": {
+									"type": "string"
+								},
+								"memberViaRoleAccess": {
+									"type": "string"
+								},
+								"roleAccess": {
+									"type": "string"
+								},
+								"mappingsChanged": {
+									"type": "string"
 								}
 							},
 							"required": [
@@ -4001,7 +4144,12 @@
 								"memberChange",
 								"createdWithRole",
 								"workspaceContents",
-								"permissionsChanged"
+								"permissionsChanged",
+								"changeFromGroups",
+								"memberWithRoleViaRoleAccess",
+								"memberViaRoleAccess",
+								"roleAccess",
+								"mappingsChanged"
 							]
 						}
 					},
@@ -11670,6 +11818,84 @@
 								"systemRead",
 								"instanceSettings"
 							]
+						},
+						"groupMappings": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"description": {
+									"type": "string"
+								},
+								"claim": {
+									"type": "string"
+								},
+								"claimHint": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"add": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								},
+								"saving": {
+									"type": "string"
+								},
+								"newGroup": {
+									"type": "string"
+								},
+								"groupLabel": {
+									"type": "string"
+								},
+								"roleLabel": {
+									"type": "string"
+								},
+								"remove": {
+									"type": "string"
+								},
+								"loadError": {
+									"type": "string"
+								},
+								"scopeNote": {
+									"type": "string"
+								},
+								"toast": {
+									"type": "object",
+									"additionalProperties": false,
+									"properties": {
+										"saved": {
+											"type": "string"
+										},
+										"error": {
+											"type": "string"
+										}
+									},
+									"required": ["saved", "error"]
+								}
+							},
+							"required": [
+								"title",
+								"description",
+								"claim",
+								"claimHint",
+								"empty",
+								"add",
+								"save",
+								"saving",
+								"newGroup",
+								"groupLabel",
+								"roleLabel",
+								"remove",
+								"loadError",
+								"scopeNote",
+								"toast"
+							]
 						}
 					},
 					"required": [
@@ -11687,7 +11913,8 @@
 						"dialog",
 						"toast",
 						"groups",
-						"permissions"
+						"permissions",
+						"groupMappings"
 					]
 				},
 				"adminSettings": {

@@ -143,4 +143,51 @@ describe("getAuditEntryDetail", () => {
       ),
     ).toBe('settings:adminRoles.permissionCount {"count":1}');
   });
+
+  it("marks changes made by group mappings and role access", () => {
+    expect(
+      getAuditEntryDetail(
+        {
+          action: "user.role_changed",
+          metadata: { from: "user", to: "support", source: "oidc_groups" },
+        },
+        t,
+      ),
+    ).toBe(
+      'settings:adminAuditLog.details.changeFromGroups {"from":"settings:adminUsers.roles.user","to":"support"}',
+    );
+    expect(
+      getAuditEntryDetail(
+        {
+          action: "workspace.member_removed",
+          metadata: { member: { name: "Nora" }, source: "instance_role" },
+        },
+        t,
+      ),
+    ).toBe(
+      'settings:adminAuditLog.details.memberViaRoleAccess {"member":"Nora"}',
+    );
+    expect(
+      getAuditEntryDetail(
+        {
+          action: "workspace.role_access_granted",
+          metadata: { role: "support", workspaceRole: "viewer" },
+        },
+        t,
+      ),
+    ).toBe(
+      'settings:adminAuditLog.details.roleAccess {"role":"support","workspaceRole":"team:roles.viewer"}',
+    );
+    expect(
+      getAuditEntryDetail(
+        {
+          action: "role.group_mappings_updated",
+          metadata: { added: ["eng → support"], removed: [] },
+        },
+        t,
+      ),
+    ).toBe(
+      'settings:adminAuditLog.details.mappingsChanged {"added":1,"removed":0}',
+    );
+  });
 });

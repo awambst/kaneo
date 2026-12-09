@@ -75,10 +75,15 @@ export function getAuditEntryDetail(
             role: instanceRole(metadata.role, t),
           });
     case "user.role_changed":
-      return t("settings:adminAuditLog.details.change", {
-        from: instanceRole(metadata.from, t),
-        to: instanceRole(metadata.to, t),
-      });
+      return t(
+        metadata.source === "oidc_groups"
+          ? "settings:adminAuditLog.details.changeFromGroups"
+          : "settings:adminAuditLog.details.change",
+        {
+          from: instanceRole(metadata.from, t),
+          to: instanceRole(metadata.to, t),
+        },
+      );
     case "user.updated": {
       const fields = Array.isArray(metadata.fields) ? metadata.fields : [];
       const names = fields
@@ -110,9 +115,20 @@ export function getAuditEntryDetail(
     case "api_key.revoked":
       return text(metadata.keyName);
     case "workspace.member_added":
-      return t("settings:adminAuditLog.details.memberWithRole", {
-        member: memberName(metadata),
-        role: workspaceRole(metadata.role),
+      return t(
+        metadata.source === "instance_role"
+          ? "settings:adminAuditLog.details.memberWithRoleViaRoleAccess"
+          : "settings:adminAuditLog.details.memberWithRole",
+        {
+          member: memberName(metadata),
+          role: workspaceRole(metadata.role),
+        },
+      );
+    case "workspace.role_access_granted":
+    case "workspace.role_access_revoked":
+      return t("settings:adminAuditLog.details.roleAccess", {
+        role: text(metadata.role),
+        workspaceRole: workspaceRole(metadata.workspaceRole),
       });
     case "workspace.member_role_changed":
       return t("settings:adminAuditLog.details.memberChange", {
@@ -121,8 +137,20 @@ export function getAuditEntryDetail(
         to: workspaceRole(metadata.role),
       });
     case "workspace.member_removed":
+      return metadata.source === "instance_role"
+        ? t("settings:adminAuditLog.details.memberViaRoleAccess", {
+            member: memberName(metadata),
+          })
+        : memberName(metadata);
     case "workspace.owner_transferred":
       return memberName(metadata);
+    case "role.group_mappings_updated":
+      return Array.isArray(metadata.added) && Array.isArray(metadata.removed)
+        ? t("settings:adminAuditLog.details.mappingsChanged", {
+            added: metadata.added.length,
+            removed: metadata.removed.length,
+          })
+        : null;
     case "workspace.deleted":
       return typeof metadata.memberCount === "number" &&
         typeof metadata.projectCount === "number"
