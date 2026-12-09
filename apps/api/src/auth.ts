@@ -143,6 +143,16 @@ import {
 } from "./utils/registration-policy";
 import { queueSignInEmail } from "./utils/sign-in-email-tasks";
 import { authCaptchaPaths, verifyTurnstile } from "./utils/verify-turnstile";
+import { syncOidcGroupRoles } from "./oidc-groups/sync-oidc-group-roles";
+import { syncRoleWorkspaceAccess } from "./role-access/sync-role-workspace-access";
+import { describeDatabaseError } from "./utils/describe-database-error";
+
+// better-auth admin endpoints that can change a user's instance role.
+const ROLE_CHANGE_PATHS = new Set([
+  "/admin/create-user",
+  "/admin/set-role",
+  "/admin/update-user",
+]);
 
 config();
 
@@ -1295,6 +1305,73 @@ export const auth = betterAuth({
         }
       }
 
+      if (
+        ctx.path === "/callback/:id" &&
+        ctx.params?.id === "custom" &&
+        ctx.context.newSession
+      ) {
+        const userId = ctx.context.newSession.user.id;
+        const profile = takeCustomOAuthProfile();
+        if (profile) {
+          await syncOidcGroupRoles(userId, profile).catch((error) => {
+            console.error(
+              "OIDC group role sync failed:",
+              describeDatabaseError(error),
+            );
+          });
+          await refreshManagedProfile(userId, profile).catch((error) => {
+            console.error(
+              "Managed profile refresh failed:",
+              describeDatabaseError(error),
+            );
+          });
+        }
+      }
+
+      // OAuth callbacks end in a redirect, which reads as an APIError here.
+      if (
+        ctx.context.newSession &&
+        !(ctx.context.newSession.user as Partial<UserWithAnonymous>).isAnonymous
+      ) {
+        // Every sign-in, so role access granted or revoked since the last
+        // one applies, and a new user lands in a workspace their role gives.
+        await syncRoleWorkspaceAccess(ctx.context.newSession.user.id).catch(
+          (error) => {
+            console.error(
+              "Role workspace access sync failed:",
+              describeDatabaseError(error),
+            );
+          },
+        );
+      }
+
+      if (
+        ROLE_CHANGE_PATHS.has(ctx.path) &&
+        !isAPIError(ctx.context.returned)
+      ) {
+        const returned = ctx.context.returned as {
+          user?: { id?: unknown };
+        } | null;
+        const target =
+          ctx.path === "/admin/create-user"
+            ? returned?.user?.id
+            : (ctx.body as { userId?: unknown } | undefined)?.userId;
+        if (typeof target === "string") {
+          const viewer = await getSessionFromCtx(ctx);
+          const headers = new Headers(ctx.headers);
+          await syncRoleWorkspaceAccess(target, {
+            actorUserId: viewer?.user.id ?? null,
+            ipAddress: readClientIp(headers),
+            userAgent: headers.get("user-agent"),
+          }).catch((error) => {
+            console.error(
+              "Role workspace access sync failed:",
+              describeDatabaseError(error),
+            );
+          });
+        }
+      }
+
       if (ctx.path.startsWith("/sign-up") || ctx.path.startsWith("/sign-in")) {
         const newSession = ctx.context.newSession;
         if (newSession) {
@@ -1312,28 +1389,6 @@ export const auth = betterAuth({
               .set({ activeOrganizationId: activeWorkspaceId })
               .where(eq(schema.sessionTable.id, newSession.session.id));
           }
-        }
-      }
-
-      if (
-        ctx.path === "/callback/:id" &&
-        ctx.params?.id === "custom" &&
-        ctx.context.newSession
-      ) {
-        const profile = takeCustomOAuthProfile();
-        if (profile) {
-          await refreshManagedProfile(
-            ctx.context.newSession.user.id,
-            profile,
-          ).catch((error) => {
-            // Database errors repeat the query parameters, which hold the claims.
-            const cause = (error as { cause?: unknown } | null)?.cause ?? error;
-            const code = (cause as { code?: unknown } | null)?.code;
-            console.error("Managed profile refresh failed:", {
-              error: error instanceof Error ? error.name : typeof error,
-              code: typeof code === "string" ? code : undefined,
-            });
-          });
         }
       }
     }),

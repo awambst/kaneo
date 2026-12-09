@@ -5980,6 +5980,10 @@
           "joinedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "grantedByRole": {
+            "type": "boolean",
+            "description": "Added by an instance role's workspace access, and removed when the member loses that access."
           }
         },
         "required": [
@@ -5988,7 +5992,8 @@
           "email",
           "image",
           "role",
-          "joinedAt"
+          "joinedAt",
+          "grantedByRole"
         ]
       },
       "AdminSystemStatus": {
@@ -6662,6 +6667,79 @@
         },
         "required": [
           "id"
+        ]
+      },
+      "WorkspaceRoleAccess": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "workspaceRole": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "roleId",
+          "roleName",
+          "workspaceRole",
+          "createdAt"
+        ]
+      },
+      "OidcGroupMappings": {
+        "type": "object",
+        "properties": {
+          "claim": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^.\\s]+(\\.[^.\\s]+)*$",
+            "description": "The OIDC claim holding the user's groups. A dotted path reads a nested claim, such as `realm_access.roles`.",
+            "example": "groups"
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "A group name exactly as the identity provider sends it.",
+                  "example": "kaneo-admins"
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "`admin` or the name of a custom instance role.",
+                  "example": "admin"
+                }
+              },
+              "required": [
+                "group",
+                "role"
+              ]
+            },
+            "maxItems": 200,
+            "description": "Members of a group get its role at each sign-in through the custom OIDC provider and lose it when they leave the group. Roles no mapping names are left as they are."
+          }
+        },
+        "required": [
+          "claim",
+          "mappings"
         ]
       },
       "InstanceSettings": {
@@ -29577,7 +29655,376 @@
             }
           },
           "409": {
-            "description": "Users still have this role (code ROLE_IN_USE)",
+            "description": "Users still have this role (code ROLE_IN_USE), it is the default role (ROLE_IS_DEFAULT), or groups map to it (ROLE_IS_MAPPED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/admin/workspaces/{workspaceId}/role-access": {
+      "get": {
+        "operationId": "listAdminWorkspaceRoleAccess",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List a workspace's role access",
+        "description": "List the custom instance roles whose holders are members of the workspace, with the workspace role each gives. Requires the `workspaces:read` instance permission; API keys are rejected.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Role access by role name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceRoleAccess"
+                  },
+                  "description": "Instance roles whose holders are members of the workspace."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the instance permission or used an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "post": {
+        "operationId": "grantAdminWorkspaceRoleAccess",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Give a role access to a workspace",
+        "description": "Make everyone who holds a custom instance role a member of the workspace with the given workspace role, now and whenever someone gets the role. Members it adds are removed when they lose the role or the access is removed; members added another way and owners are kept. Requires the `workspaces:manage` and `users:read` instance permissions; API keys are rejected.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "roleId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A custom instance role. Built-in administrators already reach every workspace."
+                  },
+                  "workspaceRole": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "The role holders get in the workspace: a built-in role (viewer, member, admin) or one of the workspace's custom roles. Not owner.",
+                    "example": "member"
+                  }
+                },
+                "required": [
+                  "roleId",
+                  "workspaceRole"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Updated role access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceRoleAccess"
+                  },
+                  "description": "Instance roles whose holders are members of the workspace."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown workspace role, or owner was requested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the instance permission or used an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or role not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The role already has access (code ROLE_ACCESS_EXISTS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/admin/workspaces/{workspaceId}/role-access/{grantId}": {
+      "delete": {
+        "operationId": "revokeAdminWorkspaceRoleAccess",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Remove a role's access to a workspace",
+        "description": "Stop giving a role's holders membership. Members the access added are removed unless another role still gives them access or they became the owner. Requires the `workspaces:manage` instance permission; API keys are rejected.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "workspaceId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "grantId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated role access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkspaceRoleAccess"
+                  },
+                  "description": "Instance roles whose holders are members of the workspace."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the instance permission or used an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Workspace or role access not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/admin/group-mappings": {
+      "get": {
+        "operationId": "getOidcGroupMappings",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Get OIDC group role mappings",
+        "description": "Read the OIDC claim that holds a user's groups and the instance role each group gives. Requires the `roles:manage` permission, which only the built-in `admin` role has; API keys are rejected.",
+        "responses": {
+          "200": {
+            "description": "Group role mappings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OidcGroupMappings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the instance permission or used an API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateOidcGroupMappings",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Replace OIDC group role mappings",
+        "description": "Replace the groups claim and every group → instance role mapping. At each sign-in through the custom OIDC provider, users get the mapped roles of their groups and lose mapped roles of groups they left; other roles are kept, and the last administrator keeps `admin`. Requires the `roles:manage` permission; API keys are rejected.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OidcGroupMappings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated group role mappings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OidcGroupMappings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid claim, or a role that doesn't exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks the instance permission or used an API key",
             "content": {
               "application/json": {
                 "schema": {

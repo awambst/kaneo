@@ -277,6 +277,8 @@ export const instanceSettingsTable = pgTable("instance_settings", {
   workspaceCreationRestricted: boolean("workspace_creation_restricted")
     .default(false)
     .notNull(),
+  // Path of the OIDC claim holding the user's groups; null means "groups".
+  oidcGroupsClaim: text("oidc_groups_claim"),
   disabledIntegrations: text("disabled_integrations")
     .array()
     .notNull()
@@ -343,10 +345,63 @@ export const workspaceUserTable = pgTable(
       }),
     role: text("role").default("member").notNull(),
     joinedAt: timestamp("joined_at", { mode: "date" }).notNull(),
+    // Added by an instance role's workspace access; removed with that access.
+    grantedByRole: boolean("granted_by_role").default(false).notNull(),
   },
   (table) => [
     index("workspace_member_workspaceId_idx").on(table.workspaceId),
     index("workspace_member_userId_idx").on(table.userId),
+  ],
+);
+
+// OIDC groups that give an instance role at sign-in. `role` is a name: the
+// built-in `admin` or a custom role, renamed with it.
+export const oidcGroupRoleMappingTable = pgTable(
+  "oidc_group_role_mapping",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    group: text("group").notNull(),
+    role: text("role").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    unique("oidc_group_role_mapping_group_role_unique").on(
+      table.group,
+      table.role,
+    ),
+  ],
+);
+
+// Everyone holding a custom instance role is a member of the workspace.
+export const instanceRoleWorkspaceAccessTable = pgTable(
+  "instance_role_workspace_access",
+  {
+    id: text("id")
+      .$defaultFn(() => createId())
+      .primaryKey(),
+    roleId: text("role_id")
+      .notNull()
+      .references(() => instanceRoleTable.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceTable.id, { onDelete: "cascade" }),
+    workspaceRole: text("workspace_role").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" })
+      .default(utcNow)
+      .notNull(),
+  },
+  (table) => [
+    unique("instance_role_workspace_access_role_workspace_unique").on(
+      table.roleId,
+      table.workspaceId,
+    ),
+    index("instance_role_workspace_access_workspaceId_idx").on(
+      table.workspaceId,
+    ),
   ],
 );
 
