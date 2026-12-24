@@ -79,7 +79,7 @@ Kaneo has two built-in roles: **Admin** has every permission and **User** has no
 | `system:read` | Seeing system status and sending yourself a test email |
 | `instance:settings` | Changing instance settings |
 
-Give someone a role from **Edit** in the user directory. Each person has one role. Each row on the Roles page shows how many people have that role; select the count to see them. Renaming a role keeps it on everyone who has it, and permission changes apply to their next request. A role can only be deleted once nobody has it.
+Give someone a role from **Edit** in the user directory, which sets one role per person. [Identity provider groups](#identity-provider-groups) can give someone several roles; they then have the permissions of all of them. Each row on the Roles page shows how many people have that role; select the count to see them. Renaming a role keeps it on everyone who has it, and permission changes apply to their next request. A role can only be deleted once nobody has it and no group maps to it.
 
 Creating or renaming a role to a name already stored on users is blocked. Change those users' roles first so they don't gain permissions without an assignment.
 
@@ -92,6 +92,18 @@ Kaneo keeps custom roles from being used to gain more power:
 - Nobody can change their own role, and the last admin can't be demoted.
 
 Roles are enforced by the API on every request, not only by hiding buttons.
+
+### Identity provider groups
+
+When people sign in with your [OIDC provider](/core/social-providers/custom-oauth), their groups can decide their instance roles. At the bottom of the Roles page, set the **Groups claim** that lists a user's groups (`groups` by default; a dotted path such as `realm_access.roles` reads a nested claim), then map each group to **Admin** or a custom role. Only admins can change the mappings.
+
+At every sign-in through the provider, Kaneo:
+
+- gives the person every mapped role whose group they are in,
+- removes mapped roles whose group they have left,
+- keeps roles that no mapping names, such as a role you gave them by hand.
+
+Someone left with no role gets **User**. A sign-in whose claims don't include the groups claim changes nothing, so a misconfigured provider can't strip everyone's roles. The last admin always keeps **Admin**. Combine mappings with [role access](#role-access) to put people in workspaces based on their groups.
 
 ## Manage workspaces
 
@@ -106,6 +118,14 @@ From the members list you can:
 - **Change project access.** Use the member's **Projects** entry to limit them to selected projects, the same way workspace admins can from **Members**. See [Members and roles](/core/functional/collaborate-with-team#limit-a-member-to-selected-projects).
 
 The only owner can't be removed or given another role. Transfer ownership to someone else first.
+
+### Role access
+
+**Role access**, at the top of a workspace's members, makes everyone with a custom instance role a member. Choose **Give a role access**, pick the instance role and the workspace role its holders get. Everyone who has the role joins right away, and so does anyone who gets it later, whether from an administrator, the [default role](#instance-settings) at sign-up, or [identity provider groups](#identity-provider-groups). Members added this way are marked **Via role**. If someone has several roles with access to the same workspace, they join with the strongest built-in role (admin, then member, then viewer).
+
+Members added by role access leave the workspace when they lose the role or you remove the role's access, unless another role still gives them access. Members you added another way stay, and so does anyone who has since become the owner. Removing a role-access member by hand doesn't stick while they still have the role: they are added again the next time they sign in. Change their instance role instead.
+
+Giving a role access requires the `workspaces:manage` and `users:read` permissions.
 
 ### Archive or restore a workspace
 
@@ -127,8 +147,10 @@ Kaneo records these actions when they succeed. Rejected or failed attempts aren'
 - **Email:** test email sent to the calling administrator.
 - **Sessions:** one session or all of a user's sessions revoked.
 - **API keys:** a user's API key revoked (its name, never its value).
-- **Workspaces:** member added, member removed, member role changed, ownership transferred, archived, restored, and deleted.
-- **Roles:** custom role created, updated (renamed or permissions changed), and deleted.
+- **Workspaces:** member added, member removed, member role changed, ownership transferred, role access given or removed, archived, restored, and deleted.
+- **Roles:** custom role created, updated (renamed or permissions changed), and deleted, and identity provider group mappings changed.
+
+Role changes from identity provider groups, and memberships added or removed by role access at sign-in, are recorded without an administrator and marked as such.
 
 The first account becoming an administrator on a new instance isn't an administrative action and isn't recorded.
 

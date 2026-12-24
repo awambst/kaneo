@@ -95,6 +95,10 @@ export const adminWorkspaceMemberSchema = z
     image: z.string().nullable(),
     role: z.string(),
     joinedAt: isoTimestamp,
+    grantedByRole: z.boolean().openapi({
+      description:
+        "Added by an instance role's workspace access, and removed when the member loses that access.",
+    }),
   })
   .openapi("AdminWorkspaceMember");
 

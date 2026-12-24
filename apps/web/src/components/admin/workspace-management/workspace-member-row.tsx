@@ -48,7 +48,18 @@ function WorkspaceMemberRow({
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <DirectoryAvatar name={name} image={member.image} />
         <div className="min-w-0">
-          <span className="block truncate text-sm font-medium">{name}</span>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-sm font-medium">{name}</span>
+            {member.grantedByRole ? (
+              <Badge
+                variant="outline"
+                className="shrink-0 px-1.5"
+                title={t("settings:adminWorkspaces.members.viaRoleHint")}
+              >
+                {t("settings:adminWorkspaces.members.viaRole")}
+              </Badge>
+            ) : null}
+          </div>
           <span className="block truncate text-xs text-muted-foreground">
             {member.email}
           </span>

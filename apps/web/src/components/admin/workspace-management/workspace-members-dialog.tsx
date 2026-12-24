@@ -32,6 +32,7 @@ import { sortWorkspaceMembers } from "./sort-workspace-members";
 import WorkspaceMemberConfirmDialog from "./workspace-member-confirm-dialog";
 import WorkspaceMemberRow from "./workspace-member-row";
 import { WorkspaceMembersCard } from "./workspace-members-card";
+import WorkspaceRoleAccessSection from "./workspace-role-access-section";
 
 type AccessTarget = {
   userId: string;
@@ -110,7 +111,12 @@ function WorkspaceMembersDialog({ workspace, open, onOpenChange }: Props) {
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
-          <div className="flex flex-col gap-3">
+          <WorkspaceRoleAccessSection
+            workspace={workspace}
+            open={open}
+            workspaceRoleOptions={getAssignableRoleOptions(roles)}
+          />
+          <div className="mt-6 flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               {members ? (
                 <p className="text-xs text-muted-foreground">

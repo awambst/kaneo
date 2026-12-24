@@ -23,6 +23,8 @@ import sendAdminTestEmail from "./controllers/send-test-email";
 import restoreWorkspace from "./controllers/restore-workspace";
 import transferWorkspaceOwnership from "./controllers/transfer-workspace-ownership";
 import updateWorkspaceMemberRole from "./controllers/update-workspace-member-role";
+import adminGroupMappingRoutes from "./group-mapping-routes";
+import adminRoleAccessRoutes from "./role-access-routes";
 import adminRoleRoutes from "./role-routes";
 import adminWebhookRoutes from "./webhook-routes";
 import adminSettingsRoutes from "./settings-routes";
@@ -543,6 +545,8 @@ const admin = apiRouter()
   .route("/users", adminUserRoutes)
   .route("/users", adminUserAccountRoutes)
   .route("/roles", adminRoleRoutes)
+  .route("/workspaces", adminRoleAccessRoutes)
+  .route("/group-mappings", adminGroupMappingRoutes)
   .route("/settings", adminSettingsRoutes)
   .route("/webhooks", adminWebhookRoutes)
   .route("/", adminUserSecurityRoutes);

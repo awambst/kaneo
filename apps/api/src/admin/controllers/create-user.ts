@@ -3,6 +3,7 @@ import db from "../../database";
 import { userTable } from "../../database/schema";
 import { ApiError } from "../../errors/api-error";
 import { readStoredSettings } from "../../instance-settings/read-stored-settings";
+import { syncRoleWorkspaceAccess } from "../../role-access/sync-role-workspace-access";
 import { isCloud } from "../../utils/is-cloud";
 import { isDisposableEmail } from "../../utils/is-disposable-email";
 import type { AdminAuditRequest } from "../audit/admin-audit-request";
@@ -85,6 +86,7 @@ async function createUser(input: CreateUserInput, audit: AdminAuditRequest) {
     );
     return created.id;
   });
+  await syncRoleWorkspaceAccess(userId, audit);
 
   let passwordSetupEmail: PasswordSetupEmail = "not_needed";
   if (withPassword) {
